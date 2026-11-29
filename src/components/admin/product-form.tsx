@@ -37,6 +37,7 @@ import type { AdminProductForm } from "@/server/services/admin.service";
 
 type Option = { id: string; name: string };
 type PickerProduct = { slug: string; name: string };
+type FaqDraft = { question: string; answer: string };
 type KeyBenefitDraft = { title: string; description: string; icon: string; images: string[] };
 
 /** Icon choices for a key-benefit card (must match BENEFIT_ICONS on the storefront). */
@@ -250,6 +251,64 @@ function FbtPicker({
   );
 }
 
+/** Editor for per-product FAQ entries (question + answer). */
+function FaqEditor({
+  value,
+  onChange,
+}: {
+  value: FaqDraft[];
+  onChange: (next: FaqDraft[]) => void;
+}) {
+  const update = (i: number, patch: Partial<FaqDraft>) =>
+    onChange(value.map((f, idx) => (idx === i ? { ...f, ...patch } : f)));
+  return (
+    <div className="space-y-3">
+      {value.map((f, i) => (
+        <div key={i} className="space-y-2 rounded-lg border border-border p-4">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold">Question {i + 1}</p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="text-destructive hover:text-destructive"
+              onClick={() => onChange(value.filter((_, idx) => idx !== i))}
+              aria-label="Remove question"
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          </div>
+          <Input
+            value={f.question}
+            onChange={(e) => update(i, { question: e.target.value })}
+            placeholder="How do I store this product?"
+          />
+          <textarea
+            value={f.answer}
+            onChange={(e) => update(i, { answer: e.target.value })}
+            rows={2}
+            placeholder="Answer…"
+            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
+          />
+        </div>
+      ))}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => onChange([...value, { question: "", answer: "" }])}
+      >
+        <Plus className="mr-1 size-4" /> Add question
+      </Button>
+      {value.length === 0 && (
+        <p className="text-xs text-muted-foreground">
+          No custom FAQs — the page falls back to the category default questions until you add some.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function ProductForm({
   brands,
   categories,
@@ -300,6 +359,9 @@ export function ProductForm({
   );
   const [frequentlyBoughtWith, setFrequentlyBoughtWith] = React.useState<string[]>(
     initial?.frequentlyBoughtWith ?? []
+  );
+  const [faqs, setFaqs] = React.useState<FaqDraft[]>(
+    (initial?.faqs ?? []).map((f) => ({ question: f.question ?? "", answer: f.answer ?? "" }))
   );
   const [ingredients, setIngredients] = React.useState<string[]>(initial?.ingredients ?? []);
   const [nutrition, setNutrition] = React.useState<NutritionRow[]>(
@@ -371,6 +433,9 @@ export function ProductForm({
           images: k.images,
         })),
       frequentlyBoughtWith,
+      faqs: faqs
+        .filter((f) => f.question.trim() && f.answer.trim())
+        .map((f) => ({ question: f.question.trim(), answer: f.answer.trim() })),
       ingredients: ingredients.filter(Boolean),
       nutritionFacts: nutrition.filter((n) => n.label && n.value),
       variants: variants.filter((v) => v.label && v.sku),
@@ -614,6 +679,14 @@ export function ProductForm({
               selected={frequentlyBoughtWith}
               onChange={setFrequentlyBoughtWith}
             />
+          </Section>
+
+          <Section
+            icon={AlertCircle}
+            title="FAQ"
+            description="Questions shown on this product's page. Leave empty to use the category defaults."
+          >
+            <FaqEditor value={faqs} onChange={setFaqs} />
           </Section>
 
           <Section

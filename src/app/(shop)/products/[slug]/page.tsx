@@ -227,7 +227,9 @@ export default async function ProductDetailPage({
         </section>
       )}
 
-      <ProductFaqs faqs={getProductFaqs(product.categorySlug)} />
+      <ProductFaqs
+        faqs={product.faqs.length > 0 ? product.faqs : getProductFaqs(product.categorySlug)}
+      />
 
       {/* Ratings & Reviews */}
       <section className="mt-10 md:mt-14">

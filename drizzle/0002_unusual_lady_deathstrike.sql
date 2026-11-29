@@ -1,0 +1,1 @@
+ALTER TABLE `products` ADD `faqs` text DEFAULT '[]' NOT NULL;

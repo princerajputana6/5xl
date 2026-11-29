@@ -43,6 +43,7 @@ export type ProductVariant = {
   stock: number;
 };
 export type NutritionRow = { label: string; value: string };
+export type ProductFaqRow = { question: string; answer: string };
 export type KeyBenefit = {
   title: string;
   description: string;
@@ -254,6 +255,8 @@ export const products = sqliteTable(
       .$type<string[]>()
       .default([])
       .notNull(),
+    /** Per-product FAQ entries (admin-managed); falls back to category defaults when empty. */
+    faqs: text("faqs", { mode: "json" }).$type<ProductFaqRow[]>().default([]).notNull(),
     usage: text(),
     tags: text({ mode: "json" }).$type<string[]>().default([]).notNull(),
     goals: text({ mode: "json" }).$type<string[]>().default([]).notNull(),

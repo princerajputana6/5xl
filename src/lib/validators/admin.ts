@@ -66,6 +66,15 @@ export const adminProductSchema = z.object({
   benefits: z.array(z.string().trim().min(1)).optional(),
   keyBenefits: z.array(keyBenefitSchema).max(12).optional(),
   frequentlyBoughtWith: z.array(z.string()).max(6).optional(),
+  faqs: z
+    .array(
+      z.object({
+        question: z.string().trim().min(1, "Question is required"),
+        answer: z.string().trim().min(1, "Answer is required"),
+      })
+    )
+    .max(20)
+    .optional(),
   ingredients: z.array(z.string().trim().min(1)).optional(),
   usage: z.string().trim().optional(),
   nutritionFacts: z.array(nutritionRowSchema).optional(),
