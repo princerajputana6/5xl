@@ -49,6 +49,7 @@ export const adminProductSchema = z.object({
   sku: z.string().trim().min(1, "SKU is required"),
   brand: z.string().min(1, "Select a brand"),
   category: z.string().min(1, "Select a category"),
+  categoryIds: z.array(z.string()).max(8).optional(),
   price: z.number({ error: "Price is required" }).min(0),
   mrp: z.number({ error: "MRP is required" }).min(0),
   stock: z.number().int().min(0).optional(),
@@ -61,6 +62,11 @@ export const adminProductSchema = z.object({
   status: z.enum(PRODUCT_STATUS_VALUES).optional(),
   isFeatured: z.boolean().optional(),
   isBestseller: z.boolean().optional(),
+
+  // Per-product SEO
+  canonicalUrl: z.string().trim().optional(),
+  noIndex: z.boolean().optional(),
+  redirectTo: z.string().trim().optional(),
 
   // Storefront detail content
   benefits: z.array(z.string().trim().min(1)).optional(),

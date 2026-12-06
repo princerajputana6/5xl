@@ -11,6 +11,7 @@ import { formatINR } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import { ProductStatusSelect } from "@/components/admin/product-status-select";
+import { ProductDeleteButton } from "@/components/admin/product-delete-button";
 import { ProductFilters } from "@/components/admin/product-filters";
 import { ProductImage } from "@/components/shop/product-image";
 import { cn } from "@/lib/utils";
@@ -127,7 +128,7 @@ export default async function AdminProductsPage({
                   <th className="px-4 py-3 text-right font-medium">Price</th>
                   <th className="px-4 py-3 text-right font-medium">Stock</th>
                   <th className="px-4 py-3 font-medium">Status</th>
-                  {canWrite && <th className="px-4 py-3 text-right font-medium">Edit</th>}
+                  {canWrite && <th className="px-4 py-3 text-right font-medium">Actions</th>}
                 </tr>
               </thead>
 
@@ -204,13 +205,16 @@ export default async function AdminProductsPage({
                     </td>
 
                     {canWrite && (
-                      <td className="px-4 py-3 text-right">
-                        <Link
-                          href={`/admin/products/${p.id}`}
-                          className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium text-foreground/70 transition-colors hover:bg-accent hover:text-foreground"
-                        >
-                          <Pencil className="size-3.5" /> Edit
-                        </Link>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1">
+                          <Link
+                            href={`/admin/products/${p.id}`}
+                            className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium text-foreground/70 transition-colors hover:bg-accent hover:text-foreground"
+                          >
+                            <Pencil className="size-3.5" /> Edit
+                          </Link>
+                          <ProductDeleteButton id={p.id} name={p.name} />
+                        </div>
                       </td>
                     )}
                   </tr>

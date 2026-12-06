@@ -39,6 +39,9 @@ export type ProductDetailDTO = ProductCardDTO & {
   keyBenefits: { title: string; description: string; icon: string; images: string[] }[];
   frequentlyBoughtWith: string[];
   faqs: { question: string; answer: string }[];
+  canonicalUrl: string | null;
+  noIndex: boolean;
+  redirectTo: string | null;
   usage?: string;
   tags: string[];
   goals: string[];

@@ -345,9 +345,13 @@ export function ProductForm({
     isBestseller: initial?.isBestseller ?? false,
     seoTitle: initial?.seo?.title ?? "",
     seoDescription: initial?.seo?.description ?? "",
+    canonicalUrl: initial?.canonicalUrl ?? "",
+    redirectTo: initial?.redirectTo ?? "",
   });
 
   const [images, setImages] = React.useState<string[]>(initial?.images ?? []);
+  const [categoryIds, setCategoryIds] = React.useState<string[]>(initial?.categoryIds ?? []);
+  const [noIndex, setNoIndex] = React.useState<boolean>(initial?.noIndex ?? false);
   const [benefits, setBenefits] = React.useState<string[]>(initial?.benefits ?? []);
   const [keyBenefits, setKeyBenefits] = React.useState<KeyBenefitDraft[]>(
     (initial?.keyBenefits ?? []).map((k) => ({
@@ -413,6 +417,7 @@ export function ProductForm({
       sku: form.sku,
       brand: form.brand,
       category: form.category,
+      categoryIds: categoryIds.filter((c) => c !== form.category),
       price,
       mrp,
       stock: Number(form.stock) || 0,
@@ -446,6 +451,9 @@ export function ProductForm({
         title: form.seoTitle || undefined,
         description: form.seoDescription || undefined,
       },
+      canonicalUrl: form.canonicalUrl || undefined,
+      redirectTo: form.redirectTo || undefined,
+      noIndex,
     };
 
     const res = await fetch(
@@ -563,6 +571,41 @@ export function ProductForm({
                     {errors.category}
                   </p>
                 )}
+              </div>
+
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label>Additional categories (optional)</Label>
+                <p className="text-xs text-muted-foreground">
+                  Also show this product under these categories, besides the primary one above.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {categories
+                    .filter((c) => c.id !== form.category)
+                    .map((c) => {
+                      const on = categoryIds.includes(c.id);
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() =>
+                            setCategoryIds((cur) =>
+                              cur.includes(c.id)
+                                ? cur.filter((x) => x !== c.id)
+                                : [...cur, c.id]
+                            )
+                          }
+                          className={cn(
+                            "rounded-full border px-3 py-1.5 text-sm transition-colors",
+                            on
+                              ? "border-primary bg-primary/10 font-medium"
+                              : "border-border text-muted-foreground hover:border-foreground/40"
+                          )}
+                        >
+                          {c.name}
+                        </button>
+                      );
+                    })}
+                </div>
               </div>
             </div>
           </Section>
@@ -720,6 +763,32 @@ export function ProductForm({
                   {form.seoDescription.length}/160
                 </p>
               </div>
+
+              {field("canonicalUrl", "Canonical URL", {
+                placeholder: "Leave blank to use this product's own URL",
+              })}
+              {field("redirectTo", "Redirect to (301)", {
+                placeholder: "e.g. /products/replacement — redirects this product's page",
+              })}
+
+              <label className="flex items-start gap-2 text-sm">
+                <Checkbox
+                  checked={noIndex}
+                  onCheckedChange={(v) => setNoIndex(v === true)}
+                  className="mt-0.5"
+                />
+                <span>
+                  <span className="font-medium">No-index this product</span>
+                  <span className="block text-xs text-muted-foreground">
+                    Tells search engines not to index this page (robots noindex).
+                  </span>
+                </span>
+              </label>
+
+              <p className="rounded-md bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+                Product structured data (Schema.org JSON-LD) is generated automatically on every
+                product page for rich search results.
+              </p>
             </div>
           </Section>
         </div>

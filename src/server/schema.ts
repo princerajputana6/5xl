@@ -240,6 +240,8 @@ export const products = sqliteTable(
     categoryId: text("category_id")
       .notNull()
       .references(() => categories.id),
+    /** Additional category ids this product also appears under (besides the primary). */
+    categoryIds: text("category_ids", { mode: "json" }).$type<string[]>().default([]).notNull(),
     images: text({ mode: "json" }).$type<string[]>().default([]).notNull(),
     price: real().notNull(),
     mrp: real().notNull(),
@@ -266,6 +268,10 @@ export const products = sqliteTable(
     isBestseller: integer("is_bestseller", { mode: "boolean" }).default(false).notNull(),
     status: text().default("active").notNull(),
     seo: text({ mode: "json" }).$type<Seo>(),
+    /** Per-product SEO controls. */
+    canonicalUrl: text("canonical_url"),
+    noIndex: integer("no_index", { mode: "boolean" }).default(false).notNull(),
+    redirectTo: text("redirect_to"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -486,8 +492,27 @@ export const homeContent = sqliteTable("home_content", {
   updatedAt: updatedAt(),
 });
 
+/* ----------------------------------------------- product verification codes */
+
+export const verificationCodes = sqliteTable(
+  "verification_codes",
+  {
+    id: uuid(),
+    code: text().notNull().unique(),
+    productName: text("product_name"),
+    batchNumber: text("batch_number"),
+    mfgDate: text("mfg_date"),
+    expiryDate: text("expiry_date"),
+    isValid: integer("is_valid", { mode: "boolean" }).default(true).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("verification_codes_code_idx").on(t.code)]
+);
+
 /* ------------------------------------------------------------- row types */
 
+export type VerificationCodeRow = typeof verificationCodes.$inferSelect;
 export type UserRow = typeof users.$inferSelect;
 export type ProductRow = typeof products.$inferSelect;
 export type BrandRow = typeof brands.$inferSelect;
