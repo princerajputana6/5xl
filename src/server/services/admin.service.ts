@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, gt, inArray, like, lte, ne, or, sql } from "drizzle-orm";
 import { db } from "@/server/db";
-import { orders, products, users, brands, categories } from "@/server/schema";
+import { orders, products, users, brands, categories, reviews } from "@/server/schema";
 import { toOrderDTO, type OrderRecord } from "@/server/services/order.service";
 import type { OrderDTO, OrderStatus } from "@/types/order";
 import type { AdminProductInput } from "@/lib/validators/admin";
@@ -336,6 +336,7 @@ export async function getProductForAdmin(id: string): Promise<AdminProductForm |
     sku: p.sku,
     brand: p.brandId,
     category: p.categoryId,
+    categoryIds: p.categoryIds ?? [],
     price: p.price,
     mrp: p.mrp,
     stock: p.stock ?? 0,
@@ -348,6 +349,9 @@ export async function getProductForAdmin(id: string): Promise<AdminProductForm |
     status: (p.status as AdminProductInput["status"]) ?? "active",
     isFeatured: Boolean(p.isFeatured),
     isBestseller: Boolean(p.isBestseller),
+    canonicalUrl: p.canonicalUrl ?? "",
+    noIndex: Boolean(p.noIndex),
+    redirectTo: p.redirectTo ?? "",
     benefits: p.benefits ?? [],
     keyBenefits: (p.keyBenefits ?? []).map((k) => ({
       title: k.title ?? "",
@@ -413,6 +417,7 @@ function mapProductInput(input: AdminProductInput) {
     sku: input.sku,
     brandId: input.brand,
     categoryId: input.category,
+    categoryIds: (input.categoryIds ?? []).filter((c) => c && c !== input.category),
     price: input.price,
     mrp: input.mrp,
     stock: input.stock ?? 0,
@@ -439,6 +444,9 @@ function mapProductInput(input: AdminProductInput) {
     nutritionFacts: (input.nutritionFacts ?? []).map((n) => ({ label: n.label, value: n.value })),
     variants,
     seo: { title: input.seo?.title ?? "", description: input.seo?.description ?? "" },
+    canonicalUrl: input.canonicalUrl?.trim() || null,
+    noIndex: input.noIndex ?? false,
+    redirectTo: input.redirectTo?.trim() || null,
   };
 }
 
@@ -466,6 +474,15 @@ export async function setProductStatus(
   status: "draft" | "active" | "archived"
 ): Promise<void> {
   await db().update(products).set({ status }).where(eq(products.id, id));
+}
+
+/** Permanently delete a product (and its reviews / wishlist entries). */
+export async function deleteProduct(id: string): Promise<void> {
+  const d = db();
+  const existing = await d.select({ id: products.id }).from(products).where(eq(products.id, id)).get();
+  if (!existing) throw new AdminError("Product not found.", 404);
+  await d.delete(reviews).where(eq(reviews.productId, id));
+  await d.delete(products).where(eq(products.id, id));
 }
 
 // ---- form option data --------------------------------------------------

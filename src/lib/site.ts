@@ -29,6 +29,7 @@ export const mainNav: NavItem[] = [
   { label: "Mass Gainer", href: "/products?category=mass-gainer" },
   { label: "Pre-Workout", href: "/products?category=pre-workout" },
   { label: "Offers", href: "/offers" },
+  { label: "Verify Product", href: "/verify" },
   { label: "Blog", href: "/blog" },
 ];
 
@@ -48,6 +49,7 @@ export const footerNav = {
   ],
   support: [
     { label: "Track Order", href: "/track-order" },
+    { label: "Verify Product", href: "/verify" },
     { label: "Contact Us", href: "/contact" },
     { label: "FAQ", href: "/faq" },
     { label: "Shipping Policy", href: "/shipping-policy" },

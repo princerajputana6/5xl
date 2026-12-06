@@ -104,7 +104,10 @@ export async function listProducts(params: ListParams): Promise<ListResult> {
       .where(eq(categories.slug, params.category))
       .get();
     if (!cat) return emptyResult(params.page);
-    conds.push(eq(products.categoryId, cat.id));
+    // Match the primary category OR any additional category the product is in.
+    conds.push(
+      or(eq(products.categoryId, cat.id), jsonArrayHas(products.categoryIds, cat.id))!
+    );
   }
   if (params.brand) {
     const brand = await db()
@@ -144,7 +147,10 @@ function emptyResult(page = 1): ListResult {
 }
 
 /** SQLite `json_each` membership test for a JSON string[] column. */
-function jsonArrayHas(column: typeof products.goals | typeof products.tags, value: string) {
+function jsonArrayHas(
+  column: typeof products.goals | typeof products.tags | typeof products.categoryIds,
+  value: string
+) {
   return sql`EXISTS (SELECT 1 FROM json_each(${column}) WHERE value = ${value})`;
 }
 
@@ -187,6 +193,9 @@ export async function getProductBySlug(slug: string): Promise<ProductDetailDTO |
       keyBenefits: products.keyBenefits,
       frequentlyBoughtWith: products.frequentlyBoughtWith,
       faqs: products.faqs,
+      canonicalUrl: products.canonicalUrl,
+      noIndex: products.noIndex,
+      redirectTo: products.redirectTo,
       usage: products.usage,
       tags: products.tags,
       goals: products.goals,
@@ -229,6 +238,9 @@ export async function getProductBySlug(slug: string): Promise<ProductDetailDTO |
     })),
     frequentlyBoughtWith: p.frequentlyBoughtWith ?? [],
     faqs: (p.faqs ?? []).map((f) => ({ question: f.question ?? "", answer: f.answer ?? "" })),
+    canonicalUrl: p.canonicalUrl ?? null,
+    noIndex: Boolean(p.noIndex),
+    redirectTo: p.redirectTo ?? null,
     usage: p.usage ?? undefined,
     tags: p.tags ?? [],
     goals: p.goals ?? [],

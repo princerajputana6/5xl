@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { auth } from "@/auth";
 import {
@@ -53,9 +53,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Product not found" };
+  const canonical = product.canonicalUrl?.trim() || `/products/${slug}`;
   return {
     title: product.name,
     description: product.shortDescription ?? product.description?.slice(0, 155),
+    alternates: { canonical },
+    robots: product.noIndex ? { index: false, follow: false } : undefined,
     openGraph: { images: product.images.slice(0, 1) },
   };
 }
@@ -68,6 +71,9 @@ export default async function ProductDetailPage({
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
+
+  // Per-product 301 redirect (e.g. discontinued / renamed products).
+  if (product.redirectTo?.trim()) redirect(product.redirectTo.trim());
 
   const [related, session, reviews, reviewSummary, options, offers] = await Promise.all([
     getRelatedProducts(product.slug, product.categorySlug, 6),
@@ -97,8 +103,42 @@ export default async function ProductDetailPage({
     isMeaningfulNutritionValue(n.value)
   );
 
+  // Product structured data (Schema.org JSON-LD) for rich search results.
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    image: product.images,
+    ...(product.shortDescription || product.description
+      ? { description: product.shortDescription || product.description }
+      : {}),
+    sku: product.sku,
+    ...(product.brandName ? { brand: { "@type": "Brand", name: product.brandName } } : {}),
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "INR",
+      price: product.price,
+      availability: product.inStock
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+    },
+    ...(product.reviewCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: product.rating,
+            reviewCount: product.reviewCount,
+          },
+        }
+      : {}),
+  };
+
   return (
     <div className="container-5xl py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
       {/* Breadcrumb */}
       <nav className="mb-6 flex items-center gap-1 text-sm text-muted-foreground">
         <Link href="/" className="hover:text-foreground">Home</Link>
