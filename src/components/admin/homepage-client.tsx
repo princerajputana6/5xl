@@ -55,6 +55,8 @@ export function HomepageClient({
   const [cta, setCta] = React.useState<Cta>(content.cta);
   const [featuredSlugs, setFeaturedSlugs] = React.useState<string[]>(content.featuredCategorySlugs);
   const [sections, setSections] = React.useState<HomeSection[]>(content.sections);
+  const [seenVideos, setSeenVideos] = React.useState(content.seenVideos);
+  const [socials, setSocials] = React.useState(content.socials);
 
   function updateStat(i: number, patch: Partial<HeroStat>) {
     setHeroStats((s) => s.map((st, idx) => (idx === i ? { ...st, ...patch } : st)));
@@ -130,6 +132,8 @@ export function HomepageClient({
         ctaHref: s.ctaHref || undefined,
         html: s.html || undefined,
       })),
+      seenVideos: seenVideos.filter((v) => v.url.trim()),
+      socials: socials.filter((s) => s.label.trim() && s.url.trim()),
     };
     const res = await fetch("/api/admin/home", {
       method: "PUT",
@@ -173,6 +177,121 @@ export function HomepageClient({
           categories={categories}
           products={products}
         />
+      </Section>
+
+      <Section
+        title="“Seen & Trusted By” videos"
+        hint="The clip row near the bottom of the homepage. Add mp4/webm or YouTube links; leave empty to keep the defaults."
+      >
+        <div className="space-y-3">
+          {seenVideos.map((v, i) => (
+            <div key={i} className="grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-[1fr_1fr_auto]">
+              <div className="space-y-1.5">
+                <Label>Video URL</Label>
+                <Input
+                  value={v.url}
+                  onChange={(e) =>
+                    setSeenVideos((arr) => arr.map((x, idx) => (idx === i ? { ...x, url: e.target.value } : x)))
+                  }
+                  placeholder="https://… or /videos/clip.mp4"
+                  className="font-mono"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Caption (optional)</Label>
+                <Input
+                  value={v.caption}
+                  onChange={(e) =>
+                    setSeenVideos((arr) => arr.map((x, idx) => (idx === i ? { ...x, caption: e.target.value } : x)))
+                  }
+                />
+              </div>
+              <div className="flex items-end">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-destructive hover:text-destructive"
+                  onClick={() => setSeenVideos((arr) => arr.filter((_, idx) => idx !== i))}
+                  aria-label="Remove video"
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+          {seenVideos.length < 12 && (
+            <Button
+              variant="outline"
+              onClick={() =>
+                setSeenVideos((arr) => [...arr, { url: "", poster: "", caption: "", productSlug: "" }])
+              }
+            >
+              <Plus className="mr-1 size-4" /> Add video
+            </Button>
+          )}
+        </div>
+      </Section>
+
+      <Section
+        title="Our Socials"
+        hint="The social links row. Label is matched to an icon (Instagram, Facebook, X/Twitter). Leave empty to keep the defaults."
+      >
+        <div className="space-y-3">
+          {socials.map((s, i) => (
+            <div key={i} className="grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-[1fr_1fr_1.4fr_auto]">
+              <div className="space-y-1.5">
+                <Label>Label</Label>
+                <Input
+                  value={s.label}
+                  onChange={(e) =>
+                    setSocials((arr) => arr.map((x, idx) => (idx === i ? { ...x, label: e.target.value } : x)))
+                  }
+                  placeholder="Instagram"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Handle</Label>
+                <Input
+                  value={s.handle}
+                  onChange={(e) =>
+                    setSocials((arr) => arr.map((x, idx) => (idx === i ? { ...x, handle: e.target.value } : x)))
+                  }
+                  placeholder="@5xl"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>URL</Label>
+                <Input
+                  value={s.url}
+                  onChange={(e) =>
+                    setSocials((arr) => arr.map((x, idx) => (idx === i ? { ...x, url: e.target.value } : x)))
+                  }
+                  placeholder="https://instagram.com/…"
+                  className="font-mono"
+                />
+              </div>
+              <div className="flex items-end">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-destructive hover:text-destructive"
+                  onClick={() => setSocials((arr) => arr.filter((_, idx) => idx !== i))}
+                  aria-label="Remove social link"
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+          {socials.length < 10 && (
+            <Button
+              variant="outline"
+              onClick={() => setSocials((arr) => [...arr, { label: "", handle: "", url: "" }])}
+            >
+              <Plus className="mr-1 size-4" /> Add social link
+            </Button>
+          )}
+        </div>
       </Section>
 
       <Section title="Hero slides" hint="The big banner at the top of the homepage.">

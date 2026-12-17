@@ -134,6 +134,7 @@ export type HomeTestimonial = {
   avatar?: string;
 };
 export type HomeCert = { image?: string; label?: string };
+export type SocialLink = { label: string; handle?: string; url: string };
 export type HomeSection = {
   id: string;
   type:
@@ -488,6 +489,9 @@ export const homeContent = sqliteTable("home_content", {
   showBestsellers: integer("show_bestsellers", { mode: "boolean" }).default(true).notNull(),
   featuredCategorySlugs: text("featured_category_slugs", { mode: "json" }).$type<string[]>().default([]).notNull(),
   sections: text({ mode: "json" }).$type<HomeSection[]>().default([]).notNull(),
+  /** Editable "Seen & Trusted By" video clips + "Our Socials" links. */
+  seenVideos: text("seen_videos", { mode: "json" }).$type<HomeVideo[]>().default([]).notNull(),
+  socials: text({ mode: "json" }).$type<SocialLink[]>().default([]).notNull(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

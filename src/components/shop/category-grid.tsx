@@ -45,9 +45,11 @@ export function CategoryGrid({ categories }: { categories: PublicCategory[] }) {
           <p className="mt-2 text-center font-display text-[0.7rem] font-bold uppercase leading-tight tracking-tight sm:text-sm">
             {c.name}
           </p>
-          <p className="line-clamp-1 text-center text-[0.65rem] text-muted-foreground sm:text-xs">
-            {c.tagline || `${c.productCount} products`}
-          </p>
+          {c.tagline && (
+            <p className="line-clamp-1 text-center text-[0.65rem] text-muted-foreground sm:text-xs">
+              {c.tagline}
+            </p>
+          )}
         </Link>
       ))}
     </div>

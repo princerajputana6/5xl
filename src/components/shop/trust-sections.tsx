@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/lib/site";
 import { Reveal } from "@/components/fx/scroll-fx";
@@ -96,8 +97,17 @@ const SEEN_VIDEOS = [
   { src: "/videos/collagen-story.mp4" },
 ];
 
-/** "Seen & Trusted By" — three static clips, always side by side. */
-export function SeenTrusted() {
+/** "Seen & Trusted By" — CMS-managed clips, falling back to defaults. */
+export function SeenTrusted({
+  videos,
+}: {
+  videos?: { url: string; poster: string; caption: string }[];
+}) {
+  const clips =
+    videos && videos.filter((v) => v.url).length
+      ? videos.filter((v) => v.url).map((v) => ({ src: v.url, poster: v.poster, caption: v.caption }))
+      : SEEN_VIDEOS.map((v) => ({ src: v.src, poster: v.poster, caption: "" }));
+  if (clips.length === 0) return null;
   return (
     <section className="border-y border-border bg-muted/30">
       <div className="container-5xl py-8 md:py-12">
@@ -105,8 +115,8 @@ export function SeenTrusted() {
           <Heading title="Seen & Trusted By" subtitle="As seen" />
         </Reveal>
         <Reveal delay={0.05} className="mx-auto grid max-w-4xl grid-cols-3 gap-2.5 md:gap-5">
-          {SEEN_VIDEOS.map((v, i) => (
-            <SeenVideo key={i} src={v.src} poster={v.poster} label={`video ${i + 1}`} />
+          {clips.map((v, i) => (
+            <SeenVideo key={i} src={v.src} poster={v.poster} label={v.caption || `video ${i + 1}`} />
           ))}
         </Reveal>
       </div>
@@ -125,15 +135,39 @@ const SOCIALS = [
   { name: "Facebook", href: siteConfig.social.facebook, Icon: FacebookIcon, tile: "bg-[#1877F2]" },
 ];
 
-/** "Our Socials" — replaces the footer's social icon row. */
-export function SocialsSection() {
+type SocialIcon = ComponentType<{ className?: string }>;
+
+/** Resolve an icon + tile colour from a social link's label. */
+function socialStyle(label: string): { Icon: SocialIcon; tile: string } {
+  const l = label.toLowerCase();
+  if (l.includes("insta"))
+    return { Icon: InstagramIcon, tile: "bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7]" };
+  if (l.includes("face")) return { Icon: FacebookIcon, tile: "bg-[#1877F2]" };
+  if (l.includes("twitter") || l === "x" || l.includes("(x)") || l.includes("x "))
+    return { Icon: XIcon, tile: "bg-black" };
+  return { Icon: ArrowUpRight, tile: "bg-neutral-800" };
+}
+
+/** "Our Socials" — CMS-managed links, falling back to the defaults. */
+export function SocialsSection({
+  socials,
+}: {
+  socials?: { label: string; handle: string; url: string }[];
+}) {
+  const items =
+    socials && socials.filter((s) => s.url && s.label).length
+      ? socials
+          .filter((s) => s.url && s.label)
+          .map((s) => ({ name: s.label, href: s.url, handle: s.handle, ...socialStyle(s.label) }))
+      : SOCIALS.map((s) => ({ name: s.name, href: s.href, handle: "@5xl", Icon: s.Icon, tile: s.tile }));
+  if (items.length === 0) return null;
   return (
     <section className="container-5xl py-8 md:py-12">
       <Reveal>
         <Heading title="Our Socials" subtitle="Follow 5XL for drops, training tips and real results." />
       </Reveal>
       <Reveal delay={0.05} className="grid grid-cols-3 gap-2.5 md:gap-5">
-        {SOCIALS.map(({ name, href, Icon, tile }) => (
+        {items.map(({ name, href, Icon, tile, handle }) => (
           <a
             key={name}
             href={href}
@@ -146,7 +180,9 @@ export function SocialsSection() {
             </span>
             <span className="min-w-0 sm:flex-1">
               <span className="block text-xs font-bold sm:text-base">{name}</span>
-              <span className="hidden truncate text-sm text-muted-foreground sm:block">@5xl</span>
+              <span className="hidden truncate text-sm text-muted-foreground sm:block">
+                {handle || "@5xl"}
+              </span>
             </span>
             <ArrowUpRight className="hidden size-5 text-muted-foreground sm:block transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
           </a>

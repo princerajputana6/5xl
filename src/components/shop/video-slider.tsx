@@ -2,11 +2,71 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight, Volume2, VolumeX } from "lucide-react";
 import { ProductImage } from "@/components/shop/product-image";
 import { formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ProductCardDTO } from "@/types/catalog";
+
+/**
+ * A single self-hosted video that autoplays muted (so browsers allow it) and
+ * loops, with a tap-to-unmute toggle. Plays only while on screen to save data.
+ */
+function AutoplayVideo({ url, poster, caption }: { url: string; poster: string; caption: string }) {
+  const ref = React.useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = React.useState(true);
+
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) el.play().catch(() => {});
+        else el.pause();
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  function toggleMute() {
+    const el = ref.current;
+    if (!el) return;
+    el.muted = !el.muted;
+    setMuted(el.muted);
+    if (!el.muted) el.play().catch(() => {});
+  }
+
+  return (
+    <>
+      <video
+        ref={ref}
+        className="absolute inset-0 size-full object-cover"
+        src={url}
+        poster={poster || undefined}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+      />
+      <button
+        type="button"
+        onClick={toggleMute}
+        aria-label={muted ? "Unmute video" : "Mute video"}
+        className="absolute bottom-3 right-3 z-10 grid size-9 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition-colors hover:bg-black/75"
+      >
+        {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+      </button>
+      {caption && (
+        <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pr-14 text-sm font-medium text-white">
+          {caption}
+        </p>
+      )}
+    </>
+  );
+}
 
 export type VideoSlide = {
   url: string;
@@ -82,23 +142,11 @@ export function VideoSlider({
                     loading="lazy"
                   />
                 ) : s.url ? (
-                  <video
-                    className="absolute inset-0 size-full object-cover"
-                    src={s.url}
-                    poster={s.poster || undefined}
-                    controls
-                    playsInline
-                    preload="metadata"
-                  />
+                  <AutoplayVideo url={s.url} poster={s.poster} caption={s.caption} />
                 ) : (
                   <div className="grid size-full place-items-center text-sm text-white/50">
                     No video
                   </div>
-                )}
-                {s.caption && !yt && (
-                  <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 text-sm font-medium text-white">
-                    {s.caption}
-                  </p>
                 )}
               </div>
 

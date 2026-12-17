@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ImageUploader } from "@/components/admin/image-uploader";
+import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { FieldList, NutritionEditor, type NutritionRow } from "@/components/admin/field-list";
 import { VariantsEditor, type VariantDraft } from "@/components/admin/variants-editor";
 import { formatINR } from "@/lib/format";
@@ -648,15 +649,15 @@ export function ProductForm({
               })}
 
               <div className="space-y-1.5">
-                <Label htmlFor="description">Full description</Label>
-                <textarea
-                  id="description"
+                <Label>Full description</Label>
+                <RichTextEditor
                   value={form.description}
-                  onChange={(e) => set("description", e.target.value)}
-                  rows={5}
-                  placeholder="What it is, who it's for, why it works…"
-                  className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
+                  onChange={(html) => set("description", html)}
+                  minHeight={200}
                 />
+                <p className="text-xs text-muted-foreground">
+                  Format text and add links with the toolbar.
+                </p>
               </div>
 
               <div className="space-y-1.5">

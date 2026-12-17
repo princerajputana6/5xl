@@ -33,7 +33,10 @@ export function AboutProduct({
           </h2>
 
           {description && (
-            <p className="relative mt-4 leading-relaxed text-muted-foreground">{description}</p>
+            <div
+              className="blog-content relative mt-4 leading-relaxed text-muted-foreground"
+              dangerouslySetInnerHTML={{ __html: description }}
+            />
           )}
 
           {benefits.length > 0 && (

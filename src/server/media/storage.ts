@@ -59,6 +59,7 @@ const EXT_BY_MIME: Record<string, string> = {
   "image/webp": "webp",
   "image/avif": "avif",
   "image/gif": "gif",
+  "image/svg+xml": "svg",
 };
 
 const EXT_BY_VIDEO_MIME: Record<string, string> = {
@@ -82,7 +83,7 @@ export class UploadError extends Error {
 
 export function assertValidImage(file: { type: string; size: number }) {
   if (!EXT_BY_MIME[file.type]) {
-    throw new UploadError("Unsupported image type. Use JPG, PNG, WebP, AVIF or GIF.", 415);
+    throw new UploadError("Unsupported image type. Use JPG, PNG, WebP, AVIF, GIF or SVG.", 415);
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     throw new UploadError("Image is too large (max 5MB).", 413);

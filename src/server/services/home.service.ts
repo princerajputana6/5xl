@@ -89,6 +89,8 @@ export type HomeContentDTO = {
   showBestsellers: boolean;
   featuredCategorySlugs: string[];
   sections: HomeSectionDTO[];
+  seenVideos: { url: string; poster: string; caption: string; productSlug: string }[];
+  socials: { label: string; handle: string; url: string }[];
 };
 
 function toSectionDTO(s: Record<string, unknown>): HomeSectionDTO {
@@ -193,6 +195,8 @@ export const HOME_DEFAULTS: HomeContentDTO = {
   showBestsellers: true,
   featuredCategorySlugs: [],
   sections: [],
+  seenVideos: [],
+  socials: [],
 };
 
 function toDTO(doc: Record<string, unknown> | null): HomeContentDTO {
@@ -246,6 +250,17 @@ function toDTO(doc: Record<string, unknown> | null): HomeContentDTO {
     showBestsellers: doc.showBestsellers !== false,
     featuredCategorySlugs: (doc.featuredCategorySlugs as string[]) ?? [],
     sections: ((doc.sections as Record<string, unknown>[]) ?? []).map(toSectionDTO),
+    seenVideos: ((doc.seenVideos as Record<string, unknown>[]) ?? []).map((v) => ({
+      url: (v.url as string) ?? "",
+      poster: (v.poster as string) ?? "",
+      caption: (v.caption as string) ?? "",
+      productSlug: (v.productSlug as string) ?? "",
+    })),
+    socials: ((doc.socials as Record<string, unknown>[]) ?? []).map((s) => ({
+      label: (s.label as string) ?? "",
+      handle: (s.handle as string) ?? "",
+      url: (s.url as string) ?? "",
+    })),
   };
 }
 

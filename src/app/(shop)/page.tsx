@@ -138,8 +138,8 @@ export default async function HomePage() {
 
       {/* Marketplaces, "seen & trusted" clips and socials */}
       <FeaturedTrusted />
-      <SeenTrusted />
-      <SocialsSection />
+      <SeenTrusted videos={home.seenVideos} />
+      <SocialsSection socials={home.socials} />
 
       {/* CTA */}
       <section className="container-5xl pb-14 pt-4 md:pt-6">

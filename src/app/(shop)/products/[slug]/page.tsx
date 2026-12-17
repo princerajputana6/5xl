@@ -35,6 +35,12 @@ import { ProductFaqs } from "@/components/shop/product-faqs";
 import { getProductFaqs } from "@/lib/product-faq";
 import { getKeyBenefits, getUsage } from "@/lib/product-content";
 
+/** Plain text from (possibly) HTML content — for meta descriptions / JSON-LD. */
+function stripHtml(html: string | undefined): string {
+  if (!html) return "";
+  return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
 /** Nutrition rows whose value is effectively zero/empty are hidden on the storefront. */
 function isMeaningfulNutritionValue(value: string): boolean {
   const compact = value.replace(/\s+/g, "");
@@ -56,7 +62,7 @@ export async function generateMetadata({
   const canonical = product.canonicalUrl?.trim() || `/products/${slug}`;
   return {
     title: product.name,
-    description: product.shortDescription ?? product.description?.slice(0, 155),
+    description: product.shortDescription ?? stripHtml(product.description).slice(0, 155),
     alternates: { canonical },
     robots: product.noIndex ? { index: false, follow: false } : undefined,
     openGraph: { images: product.images.slice(0, 1) },
@@ -110,7 +116,7 @@ export default async function ProductDetailPage({
     name: product.name,
     image: product.images,
     ...(product.shortDescription || product.description
-      ? { description: product.shortDescription || product.description }
+      ? { description: product.shortDescription || stripHtml(product.description) }
       : {}),
     sku: product.sku,
     ...(product.brandName ? { brand: { "@type": "Brand", name: product.brandName } } : {}),

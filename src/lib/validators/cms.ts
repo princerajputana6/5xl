@@ -170,6 +170,17 @@ export const homeContentSchema = z.object({
   showBestsellers: z.boolean().optional(),
   featuredCategorySlugs: z.array(z.string()).optional(),
   sections: z.array(homeSectionSchema).max(40).optional(),
+  seenVideos: z.array(videoItemSchema).max(12).optional(),
+  socials: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1),
+        handle: z.string().trim().optional(),
+        url: z.string().trim().min(1),
+      })
+    )
+    .max(10)
+    .optional(),
 });
 
 export type HomeContentInput = z.infer<typeof homeContentSchema>;
