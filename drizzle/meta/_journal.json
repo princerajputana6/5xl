@@ -36,6 +36,13 @@
       "when": 1797479217378,
       "tag": "0004_cheerful_greymalkin",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797479774528,
+      "tag": "0005_chubby_wallflower",
+      "breakpoints": true
     }
   ]
 }

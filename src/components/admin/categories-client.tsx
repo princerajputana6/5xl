@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -11,6 +12,7 @@ import {
   ChevronUp,
   ChevronDown,
   GripVertical,
+  ArrowUpDown,
 } from "lucide-react";
 import type { CategoryRow } from "@/server/services/category.service";
 import { Button } from "@/components/ui/button";
@@ -305,6 +307,11 @@ export function CategoriesClient({ rows }: { rows: CategoryRow[] }) {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">
+                      <Button variant="ghost" size="icon" asChild aria-label="Order products">
+                        <Link href={`/admin/categories/${r.id}/products`}>
+                          <ArrowUpDown className="size-4" />
+                        </Link>
+                      </Button>
                       <Button variant="ghost" size="icon" onClick={() => openEdit(r)} aria-label="Edit">
                         <Pencil className="size-4" />
                       </Button>

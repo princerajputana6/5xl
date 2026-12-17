@@ -97,13 +97,15 @@ export type ListParams = {
 export async function listProducts(params: ListParams): Promise<ListResult> {
   const conds = [eq(products.status, "active")];
 
+  let categoryOrder: string[] = [];
   if (params.category) {
     const cat = await db()
-      .select({ id: categories.id })
+      .select({ id: categories.id, productOrder: categories.productOrder })
       .from(categories)
       .where(eq(categories.slug, params.category))
       .get();
     if (!cat) return emptyResult(params.page);
+    categoryOrder = cat.productOrder ?? [];
     // Match the primary category OR any additional category the product is in.
     conds.push(
       or(eq(products.categoryId, cat.id), jsonArrayHas(products.categoryIds, cat.id))!
@@ -127,8 +129,15 @@ export async function listProducts(params: ListParams): Promise<ListResult> {
   const page = Math.max(1, params.page ?? 1);
   const offset = (page - 1) * PAGE_SIZE;
 
+  // When browsing a category with no explicit sort, honour the admin's curated
+  // product order first, then fall back to the default ranking.
+  const order =
+    !params.sort && categoryOrder.length
+      ? [categoryOrderExpr(categoryOrder), ...sortOrder(params.sort)]
+      : sortOrder(params.sort);
+
   const [rows, totalRow] = await Promise.all([
-    cardQuery().where(where).orderBy(...sortOrder(params.sort)).limit(PAGE_SIZE).offset(offset).all(),
+    cardQuery().where(where).orderBy(...order).limit(PAGE_SIZE).offset(offset).all(),
     db().select({ n: count() }).from(products).where(where).get(),
   ]);
 
@@ -162,6 +171,13 @@ function textSearch(q: string) {
     like(products.shortDescription, term),
     like(products.tags, term)
   )!;
+}
+
+/** SQL `ORDER BY` fragment that ranks products by a curated id list (0,1,2…),
+ *  placing anything not in the list after them. */
+function categoryOrderExpr(ids: string[]) {
+  const whens = ids.map((id, i) => sql`WHEN ${products.id} = ${id} THEN ${i}`);
+  return sql`CASE ${sql.join(whens, sql` `)} ELSE ${ids.length} END`;
 }
 
 function sortOrder(sort?: SortValue) {

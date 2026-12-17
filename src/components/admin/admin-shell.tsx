@@ -14,6 +14,7 @@ import {
   Ticket,
   Star,
   Newspaper,
+  FileText,
   ShieldCheck,
   Store,
   TrendingUp,
@@ -59,6 +60,7 @@ const NAV: NavGroup[] = [
     items: [
       { href: "/admin/homepage", label: "Homepage", icon: LayoutTemplate, perm: "cms:write" },
       { href: "/admin/blog", label: "Blog", icon: Newspaper, perm: "cms:write" },
+      { href: "/admin/pages", label: "Pages", icon: FileText, perm: "cms:write" },
   { href: "/admin/verification", label: "Verification", icon: ShieldCheck, perm: "cms:write" },
       { href: "/admin/reviews", label: "Reviews", icon: Star, perm: "cms:write" },
     ],

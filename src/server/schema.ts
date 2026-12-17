@@ -196,6 +196,8 @@ export const categories = sqliteTable(
     emoji: text(),
     parentId: text("parent_id"),
     order: integer().default(0).notNull(),
+    /** Admin-curated product ordering for this category's listing (product ids). */
+    productOrder: text("product_order", { mode: "json" }).$type<string[]>().default([]).notNull(),
     isActive: integer("is_active", { mode: "boolean" }).default(true).notNull(),
     seo: text({ mode: "json" }).$type<Seo>(),
     createdAt: createdAt(),
@@ -495,6 +497,21 @@ export const homeContent = sqliteTable("home_content", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+/* ------------------------------------------------- editable content pages */
+
+export const pages = sqliteTable("pages", {
+  slug: text().primaryKey(),
+  title: text().notNull(),
+  contentHtml: text("content_html").default("").notNull(),
+  seoTitle: text("seo_title"),
+  seoDescription: text("seo_description"),
+  isPublished: integer("is_published", { mode: "boolean" }).default(true).notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export type PageRow = typeof pages.$inferSelect;
 
 /* ----------------------------------------------- product verification codes */
 

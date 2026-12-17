@@ -19,12 +19,17 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { getPublishedPage } from "@/server/services/page.service";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description:
-    "The 5XL Nutrition — Indian sports nutrition, manufactured in-house at our own FSSAI-licensed facility in Kanina, Haryana. Formulated by athletes, batch-tested, no proprietary blends.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const cms = await getPublishedPage("about");
+  return {
+    title: cms?.seoTitle || cms?.title || "About Us",
+    description:
+      cms?.seoDescription ||
+      "The 5XL Nutrition — Indian sports nutrition, manufactured in-house at our own FSSAI-licensed facility in Kanina, Haryana. Formulated by athletes, batch-tested, no proprietary blends.",
+  };
+}
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
@@ -37,7 +42,25 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  // If an admin has authored an "about" page in the CMS, it takes over.
+  const cms = await getPublishedPage("about");
+  if (cms && cms.contentHtml.trim()) {
+    return (
+      <div className="container-5xl py-10 md:py-14">
+        <article className="mx-auto max-w-3xl">
+          <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight md:text-4xl">
+            {cms.title}
+          </h1>
+          <div
+            className="blog-content mt-6"
+            dangerouslySetInnerHTML={{ __html: cms.contentHtml }}
+          />
+        </article>
+      </div>
+    );
+  }
+
   return (
     <div>
       {/* Hero */}

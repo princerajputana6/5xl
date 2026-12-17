@@ -183,6 +183,53 @@ export async function deleteCategory(id: string): Promise<void> {
   await db().delete(categories).where(eq(categories.id, id));
 }
 
+/* ------------------------- product sequencing (#7) ------------------------- */
+
+export type CategoryProductRow = { id: string; name: string; image: string | null; sku: string };
+
+/** Products in a category (primary or additional), in the admin's curated order. */
+export async function getCategoryProductsForAdmin(
+  categoryId: string
+): Promise<{ categoryName: string; products: CategoryProductRow[] }> {
+  const cat = await db()
+    .select({ name: categories.name, order: categories.productOrder })
+    .from(categories)
+    .where(eq(categories.id, categoryId))
+    .get();
+  if (!cat) throw new AdminError("Category not found.", 404);
+
+  const rows = await db()
+    .select({ id: products.id, name: products.name, images: products.images, sku: products.sku })
+    .from(products)
+    .where(eq(products.categoryId, categoryId))
+    .all();
+
+  const curated = cat.order ?? [];
+  const rank = new Map(curated.map((id, i) => [id, i]));
+  const list: CategoryProductRow[] = rows
+    .map((r) => ({ id: r.id, name: r.name, image: (r.images ?? [])[0] ?? null, sku: r.sku }))
+    .sort((a, b) => {
+      const ra = rank.has(a.id) ? rank.get(a.id)! : Number.MAX_SAFE_INTEGER;
+      const rb = rank.has(b.id) ? rank.get(b.id)! : Number.MAX_SAFE_INTEGER;
+      return ra - rb || a.name.localeCompare(b.name);
+    });
+
+  return { categoryName: cat.name, products: list };
+}
+
+/** Persist the curated product order for a category. */
+export async function setCategoryProductOrder(
+  categoryId: string,
+  productIds: string[]
+): Promise<void> {
+  const res = await db()
+    .update(categories)
+    .set({ productOrder: productIds })
+    .where(eq(categories.id, categoryId))
+    .returning({ id: categories.id });
+  if (res.length === 0) throw new AdminError("Category not found.", 404);
+}
+
 export async function reorderCategories(items: { id: string; order: number }[]): Promise<void> {
   for (const it of items) {
     await db().update(categories).set({ order: it.order }).where(eq(categories.id, it.id));
